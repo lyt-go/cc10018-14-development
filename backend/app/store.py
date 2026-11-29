@@ -14,12 +14,18 @@ class Store:
         self._tables: dict[str, list[dict[str, Any]]] = {
             name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
         }
+        # 跨模块流程数据（如赤潮派查单）单独存放，不计入业务模块清单与概览统计。
+        self._process_tables: dict[str, list[dict[str, Any]]] = {}
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])
+
+    def process_rows(self, name: str) -> list[dict[str, Any]]:
+        """跨模块流程表：与 module_names/overview 隔离，避免污染业务模块计数。"""
+        return self._process_tables.setdefault(name, [])
 
     def find(self, module: str, entry_id: int) -> dict[str, Any] | None:
         for row in self.rows(module):

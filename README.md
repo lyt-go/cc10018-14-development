@@ -75,3 +75,21 @@ npm run dev
 - 每个模块仍保留独立`backend/app/services/<模块>.py`，用于承载各模块业务逻辑。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 赤潮派查续办（赤潮预警 → 污染源排查）
+
+赤潮记录新增「派查续办」动作，由独立的派查流程承载（流程表与 18 个业务模块隔离，
+不计入概览模块数），路由见 `backend/app/routers/dispatch.py`，领域逻辑见
+`backend/app/services/dispatch.py`：
+
+- `POST /api/red-tide/dispatch`：值班员按赤潮事件提交派查单；同一事件幂等，
+  断线重试只恢复原派查编号，不会另开一件有效派查。
+- `GET /api/red-tide/dispatch/by-event/{red_tide_id}`：刷新后核对现场是否接手，
+  返回事件当前状态、受理回执与恢复指引（继续调查 / 等待受理 / 已消散不可接手）。
+- `POST /api/red-tide/dispatch/accept`：污染源排查按相同海域与事件身份受理，
+  建立带派查编号的排查记录并出具现场回执（`HZ-` 编号），留存实际接手人。
+  不同海域、虚假/冒领编号、已消散且未受理的事件一律拒绝；一次派查只有一份有效受理。
+- `POST /api/pollution-source/dispatch-batch/{id}/close`：关闭异常批次后，
+  派查编号、回执编号、接手人等受理证据仍原样留存、可查。
+- 前端值班台（赤潮预警页）与现场台（污染源排查页）共用 `DispatchConsole.vue`；
+  派查请求断线时按事件身份暂存于 localStorage，重联网后一键重试恢复。

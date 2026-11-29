@@ -70,3 +70,22 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* 赤潮派查续办 */
+.dispatch-console { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+.dispatch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.dispatch-head h3 { margin: 0; font-size: 15px; }
+.dispatch-banner { border: 1px solid #f59e0b; background: #fffbeb; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.dispatch-banner p { margin: 0 0 6px; font-size: 13px; color: #92400e; }
+.recovery-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.recovery-item { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+.recovery-actions { display: flex; gap: 10px; }
+.dispatch-table { margin-top: 8px; }
+.dispatch-guidance p { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+.tag.pending { background: #fef3c7; color: #92400e; }
+.tag.ok { background: #dcfce7; color: #166534; }
+.muted { color: var(--muted); font-size: 12px; }
+.receipt { color: #166534; font-size: 12px; }
+.info-text { color: #166534; font-size: 13px; }
+.link.danger { color: #b42318; }
+.modal-hint { font-size: 12px; color: var(--muted); background: #f8fafc; border-radius: 6px; padding: 8px; }

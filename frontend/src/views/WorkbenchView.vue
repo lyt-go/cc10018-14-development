@@ -28,6 +28,13 @@
       </span>
     </p>
 
+    <!-- 赤潮预警：值班派查台；污染源排查：现场受理台。其他模块不渲染。 -->
+    <DispatchConsole
+      v-if="meta.key === 'red_tide_alert' || meta.key === 'pollution_source'"
+      ref="dispatchConsole"
+      :mode="meta.key === 'red_tide_alert' ? 'red-tide' : 'field'"
+    />
+
     <form class="filter-bar" @submit.prevent="reload">
       <label v-for="field in filterFields" :key="field" class="filter-item">
         <span>{{ field }}</span>
@@ -50,16 +57,26 @@
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
-            <button
-              v-for="action in meta.actions"
-              :key="action"
-              class="link"
-              type="button"
-              :data-testid="`action-${row.id}-${action}`"
-              @click="runAction(action, row)"
-            >
-              {{ action }}
-            </button>
+            <template v-for="action in meta.actions" :key="action">
+              <button
+                v-if="action === '派查续办'"
+                class="link"
+                type="button"
+                :data-testid="`action-${row.id}-${action}`"
+                @click="submitRedTideDispatch(row)"
+              >
+                {{ action }}
+              </button>
+              <button
+                v-else
+                class="link"
+                type="button"
+                :data-testid="`action-${row.id}-${action}`"
+                @click="runAction(action, row)"
+              >
+                {{ action }}
+              </button>
+            </template>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -103,6 +120,7 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/backend-service'
+import DispatchConsole from '@/components/DispatchConsole.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -115,6 +133,7 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const dispatchConsole = ref<InstanceType<typeof DispatchConsole> | null>(null)
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -171,9 +190,21 @@ async function runAction(action: string, row: EntryRow) {
     const result = await applyAction(meta.key, Number(row.id), action)
     if (!result.ok) throw new Error(result.message)
     await reload()
+    dispatchConsole.value?.reload()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '操作失败'
   }
+}
+
+/** 赤潮预警专属：从赤潮记录提交派查单（后端按事件幂等，断线重试只恢复原编号）。 */
+async function submitRedTideDispatch(row: EntryRow) {
+  errorMessage.value = ''
+  const result = await dispatchConsole.value?.dispatchFromEvent(
+    Number(row.id),
+    String(row['发生海域'] ?? ''),
+    String(row['记录人'] ?? '值班员'),
+  )
+  if (result?.ok) await reload()
 }
 
 async function reload() {
